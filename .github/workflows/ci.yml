@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security-and-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: pip install "mcp>=2.0.0" "PyJWT[crypto]>=2.10.0" "opentelemetry-api>=1.28.0" "starlette>=0.40.0" "uvicorn>=0.31.1"
+      - name: Governance & security unit tests
+        run: python scripts/test_governance.py
+      - name: Streamable HTTP JWT auth tests
+        run: python scripts/test_http_auth.py
+      - name: Deterministic 30-case security & masking eval
+        run: python evals/run_evals.py --mode deterministic
+      - name: End-to-end stdio smoke test
+        run: |
+          mkdir -p .venv/bin
+          ln -sf "$(which python)" .venv/bin/python
+          python scripts/test_server.py
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install & build single-file React MCP App
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build
+      - name: Verify zero external script/link tags (CSP hygiene)
+        run: |
+          if grep -oE '<(script|link)[^>]+(src|href)="[^"]+"' dist/index.html; then
+            echo "ERROR: External asset reference found in dist/index.html"
+            exit 1
+          fi
+          echo "OK: single-file bundle is self-contained"

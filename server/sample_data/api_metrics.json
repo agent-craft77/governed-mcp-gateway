@@ -1,0 +1,16 @@
+[
+  {"endpoint": "/v1/auth/token", "method": "POST", "service": "auth", "status": "healthy", "p50_ms": 28, "p95_ms": 64, "p99_ms": 112, "rpm": 1420, "error_pct": 0.08},
+  {"endpoint": "/v1/auth/refresh", "method": "POST", "service": "auth", "status": "healthy", "p50_ms": 19, "p95_ms": 42, "p99_ms": 78, "rpm": 980, "error_pct": 0.04},
+  {"endpoint": "/v1/users/me", "method": "GET", "service": "users", "status": "healthy", "p50_ms": 14, "p95_ms": 33, "p99_ms": 58, "rpm": 3240, "error_pct": 0.02},
+  {"endpoint": "/v1/users/search", "method": "GET", "service": "users", "status": "degraded", "p50_ms": 145, "p95_ms": 420, "p99_ms": 810, "rpm": 620, "error_pct": 0.65},
+  {"endpoint": "/v1/orders", "method": "POST", "service": "orders", "status": "healthy", "p50_ms": 62, "p95_ms": 138, "p99_ms": 245, "rpm": 840, "error_pct": 0.14},
+  {"endpoint": "/v1/orders/:id", "method": "GET", "service": "orders", "status": "healthy", "p50_ms": 22, "p95_ms": 51, "p99_ms": 96, "rpm": 2150, "error_pct": 0.05},
+  {"endpoint": "/v1/payments/charge", "method": "POST", "service": "billing", "status": "warning", "p50_ms": 210, "p95_ms": 510, "p99_ms": 940, "rpm": 410, "error_pct": 0.32},
+  {"endpoint": "/v1/invoices", "method": "GET", "service": "billing", "status": "healthy", "p50_ms": 36, "p95_ms": 84, "p99_ms": 152, "rpm": 290, "error_pct": 0.03},
+  {"endpoint": "/v1/chat/completions", "method": "POST", "service": "ai", "status": "warning", "p50_ms": 380, "p95_ms": 1120, "p99_ms": 2150, "rpm": 530, "error_pct": 0.48},
+  {"endpoint": "/v1/embeddings", "method": "POST", "service": "ai", "status": "healthy", "p50_ms": 58, "p95_ms": 124, "p99_ms": 210, "rpm": 1640, "error_pct": 0.09},
+  {"endpoint": "/v1/files/upload", "method": "POST", "service": "storage", "status": "degraded", "p50_ms": 290, "p95_ms": 860, "p99_ms": 1720, "rpm": 180, "error_pct": 0.78},
+  {"endpoint": "/v1/files/:id", "method": "GET", "service": "storage", "status": "healthy", "p50_ms": 41, "p95_ms": 95, "p99_ms": 180, "rpm": 1890, "error_pct": 0.06},
+  {"endpoint": "/v1/webhooks/dispatch", "method": "POST", "service": "events", "status": "healthy", "p50_ms": 17, "p95_ms": 39, "p99_ms": 72, "rpm": 4100, "error_pct": 0.11},
+  {"endpoint": "/v1/analytics/query", "method": "POST", "service": "analytics", "status": "degraded", "p50_ms": 410, "p95_ms": 1290, "p99_ms": 2640, "rpm": 120, "error_pct": 0.92}
+]

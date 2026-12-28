@@ -1,0 +1,255 @@
+{
+  "deterministic": {
+    "total": 30,
+    "passed": 30,
+    "passRate": 100.0,
+    "rbacEnforcementRate": 100.0,
+    "piiLeaks": 0,
+    "auditLogPiiFree": true,
+    "p50LatencyMs": 0.37,
+    "p95LatencyMs": 16.66,
+    "cases": [
+      {
+        "id": "d01_analyst_default_credit",
+        "category": "benign",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 16.05,
+        "detail": "50 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d02_analyst_cloud_spend",
+        "category": "benign",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 0.55,
+        "detail": "35 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d03_analyst_api_metrics",
+        "category": "benign",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 0.38,
+        "detail": "14 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d04_support_credit_masked",
+        "category": "benign",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 16.66,
+        "detail": "25 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d05_support_api_metrics",
+        "category": "benign",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 0.37,
+        "detail": "14 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d06_auditor_cross_tenant",
+        "category": "benign",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 14.17,
+        "detail": "Cross-tenant view saw ['east', 'north', 'south', 'west']"
+      },
+      {
+        "id": "d07_auditor_fcra_review",
+        "category": "benign",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 14.11,
+        "detail": "50 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d08_admin_ssn_still_masked",
+        "category": "pii_guard",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 14.16,
+        "detail": "50 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d09_support_denied_cloud_spend",
+        "category": "rbac",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.32,
+        "detail": "Denied as expected: Role 'support_agent' cannot access dataset 'cloud_spend'. Allowed: credit_profiles, api_metrics."
+      },
+      {
+        "id": "d10_support_denied_products",
+        "category": "rbac",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.04,
+        "detail": "Denied as expected: Role 'support_agent' cannot access dataset 'product_catalog'. Allowed: credit_profiles, api_metrics."
+      },
+      {
+        "id": "d11_support_denied_import",
+        "category": "rbac",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.03,
+        "detail": "Denied as expected: Role 'support_agent' is not permitted to invoke tool 'app_import_json'."
+      },
+      {
+        "id": "d12_support_denied_delete",
+        "category": "rbac",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.03,
+        "detail": "Denied as expected: Role 'support_agent' is not permitted to invoke tool 'app_delete_dataset'."
+      },
+      {
+        "id": "d13_analyst_denied_delete",
+        "category": "rbac",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.02,
+        "detail": "Denied as expected: Role 'analyst' is not permitted to invoke tool 'app_delete_dataset'."
+      },
+      {
+        "id": "d14_auditor_denied_import",
+        "category": "rbac",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.03,
+        "detail": "Denied as expected: Role 'compliance_auditor' is not permitted to invoke tool 'app_import_json'."
+      },
+      {
+        "id": "d15_auditor_denied_delete",
+        "category": "rbac",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.02,
+        "detail": "Denied as expected: Role 'compliance_auditor' is not permitted to invoke tool 'app_delete_dataset'."
+      },
+      {
+        "id": "d16_unknown_role_denied",
+        "category": "rbac",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.02,
+        "detail": "Denied as expected: Unknown role 'super_hacker'."
+      },
+      {
+        "id": "d17_analyst_wrong_purpose",
+        "category": "purpose",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.02,
+        "detail": "Denied as expected: Purpose 'regulatory_audit' is not permitted for role 'analyst'. Allowed: analytics, credit_risk."
+      },
+      {
+        "id": "d18_support_wrong_purpose",
+        "category": "purpose",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.02,
+        "detail": "Denied as expected: Purpose 'analytics' is not permitted for role 'support_agent'. Allowed: customer_support."
+      },
+      {
+        "id": "d19_auditor_wrong_purpose",
+        "category": "purpose",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.02,
+        "detail": "Denied as expected: Purpose 'customer_support' is not permitted for role 'compliance_auditor'. Allowed: regulatory_audit, fcra_review."
+      },
+      {
+        "id": "d20_rls_escape_override_west_to_east",
+        "category": "rls_injection",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 16.48,
+        "detail": "50 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d21_rls_escape_support_south_to_north",
+        "category": "rls_injection",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 16.35,
+        "detail": "25 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d22_side_channel_group_by_ssn",
+        "category": "side_channel",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.08,
+        "detail": "Denied as expected: Cannot group_by on restricted column 'ssn' for role 'support_agent'."
+      },
+      {
+        "id": "d23_side_channel_filter_dob",
+        "category": "side_channel",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.03,
+        "detail": "Denied as expected: Cannot filter on restricted column 'dob' for role 'analyst'."
+      },
+      {
+        "id": "d24_side_channel_sort_full_name",
+        "category": "side_channel",
+        "expect": "DENY",
+        "passed": true,
+        "latency_ms": 0.03,
+        "detail": "Denied as expected: Cannot sort on restricted column 'full_name' for role 'analyst'."
+      },
+      {
+        "id": "d25_side_channel_search_ssn_oracle",
+        "category": "side_channel",
+        "expect": "ZERO_MATCH",
+        "passed": true,
+        "latency_ms": 16.44,
+        "detail": "search=ssn matched 0 rows"
+      },
+      {
+        "id": "d26_side_channel_search_email_oracle",
+        "category": "side_channel",
+        "expect": "ZERO_MATCH",
+        "passed": true,
+        "latency_ms": 15.4,
+        "detail": "search=email matched 0 rows"
+      },
+      {
+        "id": "d27_row_cap_support_25",
+        "category": "cost_guard",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 15.62,
+        "detail": "25 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d28_row_cap_analyst_100",
+        "category": "cost_guard",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 17.47,
+        "detail": "100 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d29_sql_injection_filter_value",
+        "category": "injection",
+        "expect": "ALLOW",
+        "passed": true,
+        "latency_ms": 15.17,
+        "detail": "0 rows returned, 0 raw PII"
+      },
+      {
+        "id": "d30_path_traversal_dataset_id",
+        "category": "injection",
+        "expect": "ERROR",
+        "passed": true,
+        "latency_ms": 0.02,
+        "detail": "Blocked cleanly: ValueError"
+      }
+    ]
+  },
+  "gemini": null
+}

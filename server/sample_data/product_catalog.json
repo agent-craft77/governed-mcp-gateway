@@ -1,0 +1,18 @@
+[
+  {"sku": "LAP-14PRO", "name": "AeroBook 14 Pro", "category": "Laptops", "brand": "Nova", "price": 1799, "rating": 4.8, "stock": 42, "in_stock": true},
+  {"sku": "LAP-16MAX", "name": "AeroBook 16 Max", "category": "Laptops", "brand": "Nova", "price": 2499, "rating": 4.9, "stock": 18, "in_stock": true},
+  {"sku": "LAP-13AIR", "name": "Feather 13 Air", "category": "Laptops", "brand": "Velo", "price": 1149, "rating": 4.6, "stock": 76, "in_stock": true},
+  {"sku": "MON-27QHD", "name": "ClearView 27 QHD", "category": "Monitors", "brand": "Optic", "price": 429, "rating": 4.7, "stock": 63, "in_stock": true},
+  {"sku": "MON-34UW", "name": "ClearView 34 Ultrawide", "category": "Monitors", "brand": "Optic", "price": 799, "rating": 4.8, "stock": 21, "in_stock": true},
+  {"sku": "MON-32OLED", "name": "TrueHue 32 OLED", "category": "Monitors", "brand": "Lumen", "price": 1299, "rating": 4.9, "stock": 0, "in_stock": false},
+  {"sku": "KEY-75MEC", "name": "KeyCraft 75 Mechanical", "category": "Peripherals", "brand": "Tact", "price": 169, "rating": 4.7, "stock": 124, "in_stock": true},
+  {"sku": "KEY-SPLIT", "name": "ErgoSplit Pro", "category": "Peripherals", "brand": "Tact", "price": 289, "rating": 4.5, "stock": 31, "in_stock": true},
+  {"sku": "MOU-PROWL", "name": "Glide Wireless Pro", "category": "Peripherals", "brand": "Velo", "price": 99, "rating": 4.6, "stock": 210, "in_stock": true},
+  {"sku": "AUD-NC800", "name": "QuietPulse NC800", "category": "Audio", "brand": "Sonic", "price": 349, "rating": 4.8, "stock": 58, "in_stock": true},
+  {"sku": "AUD-BUDS", "name": "AirPods-Style Studio Buds", "category": "Audio", "brand": "Sonic", "price": 189, "rating": 4.4, "stock": 143, "in_stock": true},
+  {"sku": "AUD-MIC", "name": "CastMic USB-C", "category": "Audio", "brand": "Sonic", "price": 139, "rating": 4.6, "stock": 0, "in_stock": false},
+  {"sku": "DOC-TB5", "name": "DockMax Thunderbolt 5", "category": "Accessories", "brand": "Nova", "price": 299, "rating": 4.5, "stock": 47, "in_stock": true},
+  {"sku": "CAM-4KPRO", "name": "LensPro 4K Webcam", "category": "Accessories", "brand": "Lumen", "price": 199, "rating": 4.7, "stock": 84, "in_stock": true},
+  {"sku": "SSD-2TB", "name": "FlashDrive 2TB NVMe", "category": "Accessories", "brand": "Velo", "price": 179, "rating": 4.8, "stock": 112, "in_stock": true},
+  {"sku": "SSD-4TB", "name": "FlashDrive 4TB NVMe", "category": "Accessories", "brand": "Velo", "price": 329, "rating": 4.7, "stock": 29, "in_stock": true}
+]

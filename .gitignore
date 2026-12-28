@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node / Vite
+web/node_modules/
+# Keep dist/index.html built locally, ignore if preferred — track source
+# dist/
+
+# Secrets & local runtime data
+.env
+.env.*
+*.pem
+*.key
+service-account*.json
+credentials*.json
+datasets/
+audit*.jsonl
+evals/reports/*.local.*
+
+# OS
+.DS_Store

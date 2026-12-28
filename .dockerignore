@@ -1,0 +1,13 @@
+.git/
+.venv/
+web/node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pem
+*.key
+service-account*.json
+credentials*.json
+evals/reports/
+.DS_Store

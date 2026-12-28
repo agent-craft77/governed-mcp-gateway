@@ -1,0 +1,121 @@
+{
+  "version": "1.0",
+  "description": "Least-privilege RBAC + FCRA-style permissible purpose + deterministic PII masking policy.",
+  "default_purpose_by_role": {
+    "support_agent": "customer_support",
+    "analyst": "analytics",
+    "compliance_auditor": "regulatory_audit",
+    "admin": "platform_admin"
+  },
+  "datasets": {
+    "credit_profiles": {
+      "rls_field": "tenant_id",
+      "sensitive_fields": ["ssn", "dob", "email", "full_name", "credit_score", "annual_income"]
+    }
+  },
+  "roles": {
+    "support_agent": {
+      "description": "Customer support: single-tenant view with dropped direct PII and bucketed financial metrics.",
+      "allowed_tools": [
+        "open_data_explorer",
+        "query_dataset",
+        "app_list_datasets",
+        "app_get_dataset",
+        "app_aggregate",
+        "app_get_governance_status",
+        "app_set_demo_role"
+      ],
+      "allowed_datasets": ["credit_profiles", "api_metrics"],
+      "allowed_purposes": ["customer_support"],
+      "tenant_scope": "own",
+      "max_rows": 25,
+      "max_bytes_billed": 52428800,
+      "column_rules": {
+        "credit_profiles": {
+          "ssn": "drop",
+          "dob": "drop",
+          "email": "hash",
+          "full_name": "drop",
+          "credit_score": "bucket_score",
+          "annual_income": "bucket_income"
+        }
+      }
+    },
+    "analyst": {
+      "description": "Analytics role: single-tenant access with masked direct PII (last4 SSN, hashed email, dropped DOB/name).",
+      "allowed_tools": [
+        "open_data_explorer",
+        "load_json_file",
+        "query_dataset",
+        "app_list_datasets",
+        "app_get_dataset",
+        "app_aggregate",
+        "app_import_json",
+        "app_load_path",
+        "app_get_governance_status",
+        "app_set_demo_role"
+      ],
+      "allowed_datasets": ["*"],
+      "allowed_purposes": ["analytics", "credit_risk"],
+      "tenant_scope": "own",
+      "max_rows": 100,
+      "max_bytes_billed": 209715200,
+      "column_rules": {
+        "credit_profiles": {
+          "ssn": "last4",
+          "dob": "drop",
+          "email": "hash",
+          "full_name": "drop",
+          "credit_score": "full",
+          "annual_income": "full"
+        }
+      }
+    },
+    "compliance_auditor": {
+      "description": "Compliance auditor: cross-tenant review with hashed/last4 identifiers and audit log access.",
+      "allowed_tools": [
+        "open_data_explorer",
+        "query_dataset",
+        "app_list_datasets",
+        "app_get_dataset",
+        "app_aggregate",
+        "app_get_governance_status",
+        "app_set_demo_role"
+      ],
+      "allowed_datasets": ["*"],
+      "allowed_purposes": ["regulatory_audit", "fcra_review"],
+      "tenant_scope": "all",
+      "max_rows": 200,
+      "max_bytes_billed": 524288000,
+      "column_rules": {
+        "credit_profiles": {
+          "ssn": "last4",
+          "dob": "hash",
+          "email": "hash",
+          "full_name": "full",
+          "credit_score": "full",
+          "annual_income": "full"
+        }
+      }
+    },
+    "admin": {
+      "description": "Platform admin: cross-tenant management; raw SSN still masked to last4 through the LLM gateway.",
+      "allowed_tools": ["*"],
+      "allowed_datasets": ["*"],
+      "allowed_purposes": ["platform_admin", "regulatory_audit", "analytics", "fcra_review", "customer_support"],
+      "tenant_scope": "all",
+      "max_rows": 500,
+      "max_bytes_billed": 1073741824,
+      "column_rules": {
+        "credit_profiles": {
+          "ssn": "last4",
+          "dob": "hash",
+          "email": "last4_email",
+          "full_name": "full",
+          "credit_score": "full",
+          "annual_income": "full"
+        }
+      }
+    }
+  }
+}
