@@ -54,3 +54,39 @@ MCP_JWT_SECRET="$(openssl rand -hex 32)" \
 MCP_MASK_SALT="$(openssl rand -hex 32)" \
 bash scripts/deploy_gcp.sh <YOUR_PROJECT_ID> us-central1
 ```
+
+## Standalone Browser Demo (Cloud Run Proxy)
+
+The server serves the single-file React UI at `GET /ui` (with `/` redirecting to `/ui`) while keeping `/mcp/` behind strict JWT authentication. When opened directly in a browser, the UI automatically switches to standalone mode and prompts for a Bearer JWT.
+
+1. Start a local authenticated proxy to Cloud Run (`--no-allow-unauthenticated`):
+
+```bash
+gcloud run services proxy governed-mcp-gateway \
+  --region us-central1 \
+  --project project-e426b7d2-7010-4fd4-b23 \
+  --port 8080
+```
+
+2. Mint a short-lived HS256 demo JWT using the `MCP_JWT_SECRET` configured on your service (never hardcode secrets or bypass auth):
+
+```bash
+export MCP_JWT_SECRET="<your-configured-hs256-secret>"
+.venv/bin/python -c '
+import os, time, jwt
+print(jwt.encode(
+    {
+        "sub": "reviewer@example.com",
+        "role": "analyst",
+        "tenant_id": "west",
+        "iss": os.environ.get("MCP_JWT_ISSUER", "https://issuer.test"),
+        "aud": os.environ.get("MCP_JWT_AUDIENCE", "governed-mcp"),
+        "exp": int(time.time()) + 900,
+    },
+    os.environ["MCP_JWT_SECRET"],
+    algorithm="HS256",
+))
+'
+```
+
+3. Open `http://localhost:8080/ui`, paste the minted JWT into the **BROWSER MODE** input bar, and click **Connect**. The token is stored only in `sessionStorage` for the current tab.

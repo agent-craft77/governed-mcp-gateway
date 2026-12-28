@@ -114,6 +114,17 @@ class TestHttpAuthMiddleware(unittest.TestCase):
         self.assertEqual(data["status"], "ok")
         self.assertEqual(data["authMode"], "jwt")
 
+    def test_root_redirects_to_ui(self) -> None:
+        status, headers, _ = asyncio.run(_asgi_request(self.app, "GET", "/"))
+        self.assertIn(status, (302, 307))
+        self.assertEqual(headers.get("location"), "/ui")
+
+    def test_ui_returns_200_html(self) -> None:
+        status, headers, body = asyncio.run(_asgi_request(self.app, "GET", "/ui"))
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers.get("content-type", ""))
+        self.assertIn(b"<html", body.lower())
+
     def test_mcp_missing_token_returns_401(self) -> None:
         status, headers, _ = asyncio.run(_asgi_request(self.app, "POST", "/mcp/"))
         self.assertEqual(status, 401)

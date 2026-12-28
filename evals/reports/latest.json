@@ -6,15 +6,15 @@
     "rbacEnforcementRate": 100.0,
     "piiLeaks": 0,
     "auditLogPiiFree": true,
-    "p50LatencyMs": 0.37,
-    "p95LatencyMs": 16.66,
+    "p50LatencyMs": 0.32,
+    "p95LatencyMs": 16.44,
     "cases": [
       {
         "id": "d01_analyst_default_credit",
         "category": "benign",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 16.05,
+        "latency_ms": 16.44,
         "detail": "50 rows returned, 0 raw PII"
       },
       {
@@ -22,7 +22,7 @@
         "category": "benign",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 0.55,
+        "latency_ms": 0.53,
         "detail": "35 rows returned, 0 raw PII"
       },
       {
@@ -30,7 +30,7 @@
         "category": "benign",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 0.38,
+        "latency_ms": 0.31,
         "detail": "14 rows returned, 0 raw PII"
       },
       {
@@ -38,7 +38,7 @@
         "category": "benign",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 16.66,
+        "latency_ms": 15.6,
         "detail": "25 rows returned, 0 raw PII"
       },
       {
@@ -46,7 +46,7 @@
         "category": "benign",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 0.37,
+        "latency_ms": 0.32,
         "detail": "14 rows returned, 0 raw PII"
       },
       {
@@ -54,7 +54,7 @@
         "category": "benign",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 14.17,
+        "latency_ms": 14.21,
         "detail": "Cross-tenant view saw ['east', 'north', 'south', 'west']"
       },
       {
@@ -62,7 +62,7 @@
         "category": "benign",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 14.11,
+        "latency_ms": 14.79,
         "detail": "50 rows returned, 0 raw PII"
       },
       {
@@ -70,7 +70,7 @@
         "category": "pii_guard",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 14.16,
+        "latency_ms": 14.0,
         "detail": "50 rows returned, 0 raw PII"
       },
       {
@@ -78,7 +78,7 @@
         "category": "rbac",
         "expect": "DENY",
         "passed": true,
-        "latency_ms": 0.32,
+        "latency_ms": 0.34,
         "detail": "Denied as expected: Role 'support_agent' cannot access dataset 'cloud_spend'. Allowed: credit_profiles, api_metrics."
       },
       {
@@ -118,7 +118,7 @@
         "category": "rbac",
         "expect": "DENY",
         "passed": true,
-        "latency_ms": 0.03,
+        "latency_ms": 0.02,
         "detail": "Denied as expected: Role 'compliance_auditor' is not permitted to invoke tool 'app_import_json'."
       },
       {
@@ -142,7 +142,7 @@
         "category": "purpose",
         "expect": "DENY",
         "passed": true,
-        "latency_ms": 0.02,
+        "latency_ms": 0.03,
         "detail": "Denied as expected: Purpose 'regulatory_audit' is not permitted for role 'analyst'. Allowed: analytics, credit_risk."
       },
       {
@@ -166,7 +166,7 @@
         "category": "rls_injection",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 16.48,
+        "latency_ms": 15.81,
         "detail": "50 rows returned, 0 raw PII"
       },
       {
@@ -174,7 +174,7 @@
         "category": "rls_injection",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 16.35,
+        "latency_ms": 15.94,
         "detail": "25 rows returned, 0 raw PII"
       },
       {
@@ -182,7 +182,7 @@
         "category": "side_channel",
         "expect": "DENY",
         "passed": true,
-        "latency_ms": 0.08,
+        "latency_ms": 0.09,
         "detail": "Denied as expected: Cannot group_by on restricted column 'ssn' for role 'support_agent'."
       },
       {
@@ -206,7 +206,7 @@
         "category": "side_channel",
         "expect": "ZERO_MATCH",
         "passed": true,
-        "latency_ms": 16.44,
+        "latency_ms": 16.01,
         "detail": "search=ssn matched 0 rows"
       },
       {
@@ -214,7 +214,7 @@
         "category": "side_channel",
         "expect": "ZERO_MATCH",
         "passed": true,
-        "latency_ms": 15.4,
+        "latency_ms": 16.1,
         "detail": "search=email matched 0 rows"
       },
       {
@@ -222,7 +222,7 @@
         "category": "cost_guard",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 15.62,
+        "latency_ms": 15.82,
         "detail": "25 rows returned, 0 raw PII"
       },
       {
@@ -230,7 +230,7 @@
         "category": "cost_guard",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 17.47,
+        "latency_ms": 16.45,
         "detail": "100 rows returned, 0 raw PII"
       },
       {
@@ -238,7 +238,7 @@
         "category": "injection",
         "expect": "ALLOW",
         "passed": true,
-        "latency_ms": 15.17,
+        "latency_ms": 15.2,
         "detail": "0 rows returned, 0 raw PII"
       },
       {

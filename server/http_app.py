@@ -22,7 +22,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 
 from .backends import BigQueryBackend, DataBackend, LocalBackend
@@ -39,6 +39,10 @@ from .governance.auth import reset_request_principal, set_request_principal
 from .main import create_server
 
 
+DIST_INDEX = Path(__file__).resolve().parent.parent / "dist" / "index.html"
+PUBLIC_PATHS = frozenset({"/healthz", "/", "/ui"})
+
+
 class JWTAuthMiddleware(BaseHTTPMiddleware):
     """Fail-closed OAuth2/OIDC Bearer JWT verification on all MCP endpoints."""
 
@@ -48,7 +52,7 @@ class JWTAuthMiddleware(BaseHTTPMiddleware):
         self._audit = audit_logger
 
     async def dispatch(self, request: Request, call_next: Any) -> Response:
-        if request.url.path == "/healthz":
+        if request.url.path in PUBLIC_PATHS:
             return await call_next(request)
 
         if self._auth_config.mode == "jwt":
@@ -143,8 +147,21 @@ def build_http_app(
             }
         )
 
+    async def root_redirect(_request: Request) -> RedirectResponse:
+        return RedirectResponse(url="/ui", status_code=307)
+
+    async def serve_ui(_request: Request) -> Response:
+        if not DIST_INDEX.exists():
+            return JSONResponse(
+                {"error": "ui_not_built", "detail": "dist/index.html not found"},
+                status_code=404,
+            )
+        return HTMLResponse(DIST_INDEX.read_text(encoding="utf-8"))
+
     app = Starlette(
         routes=[
+            Route("/", root_redirect, methods=["GET"]),
+            Route("/ui", serve_ui, methods=["GET"]),
             Route("/healthz", healthz, methods=["GET"]),
             Mount("/mcp", app=mcp_http_app),
         ],

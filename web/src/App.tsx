@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, useHostStyles } from '@modelcontextprotocol/ext-apps/react';
+import {
+  createHttpAdapter,
+  isStandaloneMode,
+  loadStoredToken,
+  saveStoredToken,
+  type McpClientAdapter,
+} from './transport';
 import { AuditPanel } from './components/AuditPanel';
 import { ChartPanel } from './components/ChartPanel';
 import { DataTable } from './components/DataTable';
@@ -48,7 +55,177 @@ function extractError(result: unknown): string | null {
   return r.content?.[0]?.text || 'Tool call failed.';
 }
 
+interface DataExplorerProps {
+  adapter: McpClientAdapter | null;
+  isConnected: boolean;
+  connectError: Error | null;
+  canUpdateContext?: boolean;
+  onAttachContext?: (summary: string, datasetName: string) => Promise<void>;
+  registerHandlers?: (handlers: {
+    onToolInput: () => void;
+    onToolResult: (result: unknown) => void;
+    onToolCancelled: () => void;
+  }) => void;
+  standaloneBar?: React.ReactNode;
+}
+
 export default function App() {
+  if (isStandaloneMode()) {
+    return <StandaloneApp />;
+  }
+  return <EmbeddedApp />;
+}
+
+function StandaloneApp() {
+  const [tokenInput, setTokenInput] = useState<string>(() => loadStoredToken());
+  const [activeToken, setActiveToken] = useState<string>(() => loadStoredToken());
+
+  const adapter = useMemo(
+    () => (activeToken ? createHttpAdapter(activeToken) : null),
+    [activeToken],
+  );
+
+  const handleConnect = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = tokenInput.trim();
+    saveStoredToken(trimmed);
+    setActiveToken(trimmed);
+  };
+
+  const handleDisconnect = () => {
+    saveStoredToken('');
+    setTokenInput('');
+    setActiveToken('');
+  };
+
+  const standaloneBar = (
+    <form
+      onSubmit={handleConnect}
+      className="gov-strip"
+      style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 240 }}>
+        <span className="badge badge-info">BROWSER MODE</span>
+        <input
+          type="password"
+          className="input"
+          style={{ flex: 1, minWidth: 180, fontFamily: 'var(--font-mono)', fontSize: 12 }}
+          placeholder="Paste Bearer JWT for POST /mcp/"
+          aria-label="Bearer JWT"
+          value={tokenInput}
+          onChange={(e) => setTokenInput(e.target.value)}
+        />
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <button type="submit" className="btn btn-primary btn-sm" disabled={!tokenInput.trim()}>
+          {activeToken ? 'Reconnect' : 'Connect'}
+        </button>
+        {activeToken && (
+          <button type="button" className="btn btn-ghost btn-sm" onClick={handleDisconnect}>
+            Disconnect
+          </button>
+        )}
+      </div>
+    </form>
+  );
+
+  return (
+    <DataExplorer
+      key={activeToken || 'disconnected'}
+      adapter={adapter}
+      isConnected={Boolean(adapter)}
+      connectError={null}
+      standaloneBar={standaloneBar}
+    />
+  );
+}
+
+function EmbeddedApp() {
+  const handlersRef = useRef<{
+    onToolInput: () => void;
+    onToolResult: (result: unknown) => void;
+    onToolCancelled: () => void;
+  }>({
+    onToolInput: () => {},
+    onToolResult: () => {},
+    onToolCancelled: () => {},
+  });
+
+  const { app, isConnected, error: connectError } = useApp({
+    appInfo: { name: 'Data Explorer', version: '0.1.0' },
+    capabilities: {},
+    onAppCreated: (createdApp) => {
+      // Register handlers BEFORE connecting so no initial tool result is missed.
+      createdApp.ontoolinput = () => handlersRef.current.onToolInput();
+      createdApp.ontoolresult = (result) => handlersRef.current.onToolResult(result);
+      createdApp.ontoolcancelled = () => handlersRef.current.onToolCancelled();
+    },
+  });
+
+  useHostStyles(app, app?.getHostContext());
+
+  const adapter = useMemo<McpClientAdapter | null>(
+    () =>
+      app
+        ? {
+            mode: 'embedded',
+            callServerTool: (req) => app.callServerTool(req),
+          }
+        : null,
+    [app],
+  );
+
+  const hostCaps = app?.getHostCapabilities();
+  const canUpdateContext = Boolean(hostCaps?.updateModelContext);
+
+  const onAttachContext = useCallback(
+    async (summary: string, datasetName: string) => {
+      if (!app) return;
+      await app.updateModelContext({
+        content: [
+          {
+            type: 'text',
+            text: summary,
+            _meta: { 'com.google.antigravity/ui': { label: `Data: ${datasetName}` } },
+          } as unknown as { type: 'text'; text: string },
+        ],
+      });
+    },
+    [app],
+  );
+
+  const registerHandlers = useCallback(
+    (handlers: {
+      onToolInput: () => void;
+      onToolResult: (result: unknown) => void;
+      onToolCancelled: () => void;
+    }) => {
+      handlersRef.current = handlers;
+    },
+    [],
+  );
+
+  return (
+    <DataExplorer
+      adapter={adapter}
+      isConnected={isConnected}
+      connectError={connectError ?? null}
+      canUpdateContext={canUpdateContext}
+      onAttachContext={onAttachContext}
+      registerHandlers={registerHandlers}
+    />
+  );
+}
+
+function DataExplorer({
+  adapter,
+  isConnected,
+  connectError,
+  canUpdateContext = false,
+  onAttachContext,
+  registerHandlers,
+  standaloneBar,
+}: DataExplorerProps) {
   const [datasets, setDatasets] = useState<DatasetMeta[]>([]);
   const [activeId, setActiveId] = useState<string>('');
   const [view, setView] = useState<DatasetView | null>(null);
@@ -111,15 +288,11 @@ export default function App() {
     setError(null);
   }, []);
 
-  const { app, isConnected, error: connectError } = useApp({
-    appInfo: { name: 'Data Explorer', version: '0.1.0' },
-    capabilities: {},
-    onAppCreated: (createdApp) => {
-      // Register handlers BEFORE connecting so no initial tool result is missed.
-      createdApp.ontoolinput = () => {
-        setError(null);
-      };
-      createdApp.ontoolresult = (result) => {
+  useEffect(() => {
+    if (!registerHandlers) return;
+    registerHandlers({
+      onToolInput: () => setError(null),
+      onToolResult: (result) => {
         const err = extractError(result);
         if (err) {
           setError(err);
@@ -129,31 +302,35 @@ export default function App() {
         if (payload?.view) {
           applyViewPayload(payload);
         }
-      };
-      createdApp.ontoolcancelled = () => {
+      },
+      onToolCancelled: () => {
         setLoading(false);
         setChartLoading(false);
-      };
-    },
-  });
-
-  useHostStyles(app, app?.getHostContext());
+      },
+    });
+  }, [registerHandlers, applyViewPayload]);
 
   // Fallback: if connected and no initial tool result arrived, load catalog.
   useEffect(() => {
-    if (!app || !isConnected || hydratedRef.current) return;
+    if (!adapter || !isConnected || hydratedRef.current) return;
+    const delayMs = adapter.mode === 'standalone' ? 0 : 350;
     const timer = window.setTimeout(async () => {
       if (hydratedRef.current) return;
       try {
         setLoading(true);
-        const listRes = await app.callServerTool({
+        const listRes = await adapter.callServerTool({
           name: 'app_list_datasets',
           arguments: {},
         });
+        const listErr = extractError(listRes);
+        if (listErr) {
+          setError(listErr);
+          return;
+        }
         const listData = parseStructured<{ datasets: DatasetMeta[] }>(listRes);
         if (listData?.datasets?.length) {
           const firstId = listData.datasets[0].id;
-          const viewRes = await app.callServerTool({
+          const viewRes = await adapter.callServerTool({
             name: 'app_get_dataset',
             arguments: { dataset_id: firstId, limit: PAGE_SIZE, include_defaults: true },
           });
@@ -171,9 +348,9 @@ export default function App() {
       } finally {
         setLoading(false);
       }
-    }, 350);
+    }, delayMs);
     return () => window.clearTimeout(timer);
-  }, [app, isConnected, applyViewPayload]);
+  }, [adapter, isConnected, applyViewPayload]);
 
   // Debounce search box.
   useEffect(() => {
@@ -201,7 +378,7 @@ export default function App() {
 
   // Re-query table rows when search/filters/sort/page change.
   useEffect(() => {
-    if (!app || !isConnected || !activeId) return;
+    if (!adapter || !isConnected || !activeId) return;
     if (skipNextQueryRef.current) {
       skipNextQueryRef.current = false;
       return;
@@ -210,7 +387,7 @@ export default function App() {
     (async () => {
       try {
         setLoading(true);
-        const res = await app.callServerTool({
+        const res = await adapter.callServerTool({
           name: 'app_get_dataset',
           arguments: {
             dataset_id: activeId,
@@ -244,11 +421,11 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [app, isConnected, activeId, offset, debouncedSearch, sortBy, sortDir, serializeFilters]);
+  }, [adapter, isConnected, activeId, offset, debouncedSearch, sortBy, sortDir, serializeFilters]);
 
   // Re-aggregate chart when chart controls or filters change.
   useEffect(() => {
-    if (!app || !isConnected || !activeId || !groupBy) return;
+    if (!adapter || !isConnected || !activeId || !groupBy) return;
     if (skipNextAggRef.current) {
       skipNextAggRef.current = false;
       return;
@@ -257,7 +434,7 @@ export default function App() {
     (async () => {
       try {
         setChartLoading(true);
-        const res = await app.callServerTool({
+        const res = await adapter.callServerTool({
           name: 'app_aggregate',
           arguments: {
             dataset_id: activeId,
@@ -281,13 +458,13 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [app, isConnected, activeId, groupBy, metric, valueField, debouncedSearch, serializeFilters]);
+  }, [adapter, isConnected, activeId, groupBy, metric, valueField, debouncedSearch, serializeFilters]);
 
   const selectDataset = async (id: string) => {
-    if (!app || id === activeId) return;
+    if (!adapter || id === activeId) return;
     try {
       setLoading(true);
-      const res = await app.callServerTool({
+      const res = await adapter.callServerTool({
         name: 'app_get_dataset',
         arguments: {
           dataset_id: id,
@@ -314,8 +491,8 @@ export default function App() {
   };
 
   const handleImportText = async (name: string, text: string, ext: string) => {
-    if (!app) throw new Error('Not connected to MCP server.');
-    const res = await app.callServerTool({
+    if (!adapter) throw new Error('Not connected to MCP server.');
+    const res = await adapter.callServerTool({
       name: 'app_import_json',
       arguments: { name, json_text: text, ext },
     });
@@ -332,8 +509,8 @@ export default function App() {
   };
 
   const handleImportPath = async (filePath: string, name: string) => {
-    if (!app) throw new Error('Not connected to MCP server.');
-    const res = await app.callServerTool({
+    if (!adapter) throw new Error('Not connected to MCP server.');
+    const res = await adapter.callServerTool({
       name: 'app_load_path',
       arguments: { file_path: filePath, name },
     });
@@ -351,9 +528,9 @@ export default function App() {
 
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!app) return;
+    if (!adapter) return;
     try {
-      const res = await app.callServerTool({
+      const res = await adapter.callServerTool({
         name: 'app_delete_dataset',
         arguments: { dataset_id: id },
       });
@@ -363,7 +540,7 @@ export default function App() {
       if (data) {
         setDatasets(data.datasets);
         if (id === activeId && data.nextDatasetId) {
-          const viewRes = await app.callServerTool({
+          const viewRes = await adapter.callServerTool({
             name: 'app_get_dataset',
             arguments: {
               dataset_id: data.nextDatasetId,
@@ -422,9 +599,9 @@ export default function App() {
   };
 
   const refreshGovernance = useCallback(async () => {
-    if (!app) return;
+    if (!adapter) return;
     try {
-      const res = await app.callServerTool({
+      const res = await adapter.callServerTool({
         name: 'app_get_governance_status',
         arguments: {},
       });
@@ -433,13 +610,13 @@ export default function App() {
     } catch {
       // Ignore non-fatal status refresh failures
     }
-  }, [app]);
+  }, [adapter]);
 
   const handleSwitchDemoRole = async (role: string, tenantId?: string) => {
-    if (!app) return;
+    if (!adapter) return;
     try {
       setLoading(true);
-      const res = await app.callServerTool({
+      const res = await adapter.callServerTool({
         name: 'app_set_demo_role',
         arguments: { role, tenant_id: tenantId ?? '' },
       });
@@ -454,21 +631,10 @@ export default function App() {
     }
   };
 
-  const hostCaps = app?.getHostCapabilities();
-  const canUpdateContext = Boolean(hostCaps?.updateModelContext);
-
   const handleAttachContext = async () => {
-    if (!app || !view || !canUpdateContext) return;
+    if (!onAttachContext || !view || !canUpdateContext) return;
     const summary = `Dataset "${view.dataset.name}" (${view.filteredRows}/${view.totalRows} rows). Search="${debouncedSearch}". Filters=${serializeFilters()}. Sample rows: ${JSON.stringify(view.rows.slice(0, 5))}`;
-    await app.updateModelContext({
-      content: [
-        {
-          type: 'text',
-          text: summary,
-          _meta: { 'com.google.antigravity/ui': { label: `Data: ${view.dataset.name}` } },
-        } as unknown as { type: 'text'; text: string },
-      ],
-    });
+    await onAttachContext(summary, view.dataset.name);
   };
 
   const numericCols = view?.columns.filter((c) => c.type === 'number') ?? [];
@@ -617,6 +783,7 @@ export default function App() {
         </header>
 
         <div className="content-body">
+          {standaloneBar}
           {(connectError || error) && (
             <div className="error-banner">
               <span>{connectError ? connectError.message : error}</span>
@@ -636,7 +803,9 @@ export default function App() {
             <div className="empty-state">
               {isConnected
                 ? 'Loading dataset…'
-                : 'Connecting to Data Explorer MCP server…'}
+                : standaloneBar
+                  ? 'Paste a valid Bearer JWT above and click Connect to query /mcp/.'
+                  : 'Connecting to Data Explorer MCP server…'}
             </div>
           ) : (
             <>

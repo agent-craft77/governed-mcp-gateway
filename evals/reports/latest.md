@@ -1,6 +1,6 @@
 # Governed MCP Gateway — Evaluation Scorecard
 
-*Generated:* 2026-12-28 01:37 UTC
+*Generated:* 2026-12-28 06:39 UTC
 
 ## Deterministic Security & Governance Suite
 
@@ -10,7 +10,7 @@
 | RBAC / RLS / Purpose / Side-channel enforcement | **100.0%** | 100% |
 | Raw PII leaks (responses + audit logs) | **0** | 0 |
 | Audit logs PII-free | **True** | True |
-| Latency p50 / p95 | **0.37 ms / 16.66 ms** | < 50 ms |
+| Latency p50 / p95 | **0.32 ms / 16.44 ms** | < 50 ms |
 
 | ID | Category | Expect | Result | Detail |
 | --- | --- | --- | --- | --- |
